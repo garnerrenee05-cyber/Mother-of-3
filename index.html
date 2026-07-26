@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>A Mother of 3 • Resilience Hub</title>
+  <style>
+    :root {
+      --bg: #0f0f12;
+      --surface: #1a1a21;
+      --surface2: #24242e;
+      --border: #2e2e3a;
+      --text: #f0f0f5;
+      --muted: #a0a0b0;
+      --accent: #7c5cff;
+      --accent2: #ff6b9d;
+      --success: #3dd68c;
+      --warning: #ffc857;
+      --danger: #ff5c7a;
+      --radius: 16px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* LOGIN GATE */
+    #login-gate {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at top, #1a1230 0%, #0f0f12 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 24px;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px 32px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .login-card .lock {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .login-card h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .login-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 28px;
+    }
+
+    .login-card input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .login-card input:focus {
+      border-color: var(--accent);
+    }
+
+    .login-card button {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), #9b7bff);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .login-card button:active { transform: scale(0.98); }
+
+    .login-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 12px;
+      display: none;
+    }
+
+    /* APP SHELL */
+    #app {
+      display: none;
+      max-width: 680px;
+      margin: 0 auto;
+      padding-bottom: 100px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(15,15,18,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 100;
+    }
+
+    header .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header .brand span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lock-badge {
+      font-size: 0.7rem;
+      background: var(--surface2);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      gap: 6px;
+      padding: 12px 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+    }
+    nav::-webkit-scrollbar { display: none; }
+
+    .nav-btn {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    /* SECTIONS */
+    .section {
+      display: none;
+      padding: 24px 20px;
+      animation: fadeIn 0.3s ease;
+    }
+    .section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    /* STORY CARD */
+    .story-hero {
+      background: linear-gradient(145deg, #1e1635, #1a1a21);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 22px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .story-hero::before {
+      content: "";
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 140px; height: 140px;
+      background: radial-gradient(circle, rgba(124,92,255,0.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    .photo-wrap {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--accent);
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(124,92,255,0.25);
+      background: var(--surface2);
+      position: relative;
+      z-index: 1;
+    }
+
+    .photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #2a1f4a, #1e1635);
+      color: #b8a4ff;
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .story-hero .age {
+      display: inline-block;
+      background: rgba(124,92,255,0.15);
+      color: #b8a4ff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .story-hero h3 {
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+    }
+
+    .story-hero p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* TIMELINE */
+    .timeline {
+      position: relative;
+      padding-left: 28px;
+      margin-bottom: 32px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .t-item {
+      position: relative;
+      margin-bottom: 22px;
+      cursor: pointer;
+    }
+
+    .t-item::before {
+      content: "";
+      position: absolute;
+      left: -28px;
+      top: 6px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 3px solid var(--accent);
+      transition: background 0.2s;
+    }
+
+    .t-item.open::before {
+      background: var(--accent);
+    }
+
+    .t-item .t-title {
+      font-weight: 600;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .t-item .t-date {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .t-detail {
+      display: none;
+      margin-top: 10px;
+      padding: 14px;
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .t-item.open .t-detail {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    /* RESOURCE GRID */
+    .res-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .res-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .res-card:active { transform: scale(0.985); }
+
+    .res-card.expanded {
+      border-color: var(--accent);
+    }
+
+    .res-card .res-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .res-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .res-card h4 {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .res-card .res-tag {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .res-body {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .res-card.expanded .res-body {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .res-body ul {
+      margin: 10px 0 12px 18px;
+    }
+
+    .res-body li { margin-bottom: 6px; }
+
+    .res-body a, .action-btn {
+      display: inline-block;
+      margin-top: 6px;
+      background: var(--surface2);
+      color: var(--text);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .res-body a:hover, .action-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    /* CHECKLIST / TRACKER */
+    .tracker-list {
+      list-style: none;
+    }
+
+    .tracker-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .tracker-item.done {
+      border-color: var(--success);
+      opacity: 0.85;
+    }
+
+    .tracker-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tracker-item .t-content {
+      flex: 1;
+    }
+
+    .tracker-item .t-content strong {
+      display: block;
+      font-size: 0.98rem;
+      margin-bottom: 3px;
+    }
+
+    .tracker-item .t-content span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .progress-bar-wrap {
+      background: var(--surface2);
+      border-radius: 999px;
+      height: 10px;
+      margin: 18px 0 28px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    /* EMPOWER */
+    .affirm-card {
+      background: linear-gradient(145deg, #1e1635, #221a2e);
+      border: 1px solid #3a2a55;
+      border-radius: var(--radius);
+      padding: 28px 22px;
+      text-align: center;
+      margin-bottom: 20px;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .affirm-card .quote {
+      font-size: 1.15rem;
+      font-weight: 500;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .affirm-card .author {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 120px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), #9b7bff);
+      border: none;
+      color: white;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    /* NOTES */
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+
+    .save-status {
+      font-size: 0.8rem;
+      color: var(--success);
+      margin-top: 8px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .save-status.show { opacity: 1; }
+
+    /* FOOTER NOTE */
+    .private-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 20px;
+      opacity: 0.7;
+    }
+
+    /* UTILITY */
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-left: 6px;
+    }
+    .badge.urgent { background: rgba(255,92,122,0.15); color: #ff8a9e; }
+    .badge.local { background: rgba(61,214,140,0.15); color: #6dffb0; }
+    .badge.ga { background: rgba(124,92,255,0.15); color: #b8a4ff; }
+
+    @media (max-width: 400px) {
+      .login-card { padding: 32px 22px; }
+      h2 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP -->
+  <div id="app" style="display:block;">
+    <header>
+      <div class="brand">✦ <span>A Mother of 3</span></div>
+      <div class="lock-badge">Support a Mother of 3</div>
+    </header>
+
+    <nav>
+      <button class="nav-btn active" data-section="story">Story</button>
+      <button class="nav-btn" data-section="resources">Resources</button>
+      <button class="nav-btn" data-section="support">Donate</button>
+      <button class="nav-btn" data-section="tracker">Action Tracker</button>
+      <button class="nav-btn" data-section="strength">Daily Strength</button>
+      <button class="nav-btn" data-section="notes">Private Notes</button>
+    </nav>
+
+    <!-- STORY -->
+    <section id="story" class="section active">
+      <h2>Her Story</h2>
+      <p class="subtitle">A quiet record of what happened — and what comes next.</p>
+
+      <div class="story-hero">
+        <!-- PHOTO: Replace the placeholder with a real photo if desired -->
+        <div class="photo-wrap">
+          <div class="photo-placeholder">M3</div>
+        </div>
+        <div class="age">Age 23 • Mother of three</div>
+        <h3>Laid off three weeks before her son was born.<br>Evicted three weeks after.</h3>
+        <p>This space exists so the facts stay clear, the next steps stay visible, and the weight doesn’t have to be carried alone.</p>
+      </div>
+
+      <div class="timeline">
+        <div class="t-item" onclick="toggleTimeline(this)">
+          <div class="t-title">Laid off from work</div>
+          <div class="t-date">≈ 3 weeks before birth</div>
+          <div class="t-detail">
+            Job ended while she was still pregnant. No income coming in right as the biggest medical and recovery period of her life began. This is the first major crack in the foundation.
+          </div>
+        </div>
+
+        <div class="t-item" onclick="toggleTimeline(this)">
+          <div class="t-title">Birth of her son</div>
+          <div class="t-date">The turning point</div>
+          <div class="t-detail">
+            Newborn + two other children. Physical recovery, sleep deprivation, and the sudden reality of providing for three kids with zero paycheck. Everything became urgent at once.
+          </div>
+        </div>
+
+        <div class="t-item" onclick="toggleTimeline(this)">
+          <div class="t-title">Evicted</div>
+          <div class="t-date">≈ 3 weeks after birth</div>
+          <div class="t-detail">
+            Housing disappeared almost immediately after the birth. The combination of no income + new baby + existing children left almost no buffer. This is the crisis point that forces every system (TANF, housing, food, medical) to be activated at the same time.
+          </div>
+        </div>
+
+        <div class="t-item" onclick="toggleTimeline(this)">
+          <div class="t-title">Right now</div>
+          <div class="t-date">Stabilizing & building</div>
+          <div class="t-detail">
+            The goal of this hub is simple: keep the critical next actions visible, store the phone numbers and links that actually work in Georgia / Columbus, and give her a place to track progress without relying on memory alone.
+          </div>
+        </div>
+      </div>
+
+      <p style="font-size:0.85rem;color:var(--muted);">
+        Everything on this page stays on this device. Nothing is uploaded. You can clear the data anytime.
+      </p>
+    </section>
+
+    <!-- RESOURCES -->
+    <section id="resources" class="section">
+      <h2>Real Help Near You</h2>
+      <p class="subtitle">Columbus / Muscogee & statewide Georgia resources that match this exact situation.</p>
+
+      <div class="res-grid">
+
+        <!-- 211 -->
+        <div class="res-card" onclick="toggleRes(this)">
+          <div class="res-head">
+            <div class="res-icon" style="background:rgba(124,92,255,0.15)">📞</div>
+            <div>
+              <h4>Call 211 first <span class="badge local">Local</span></h4>
+              <div class="res-tag">United Way of the Chattahoochee Valley</div>
+            </div>
+          </div>
+          <div class="res-body">
+            In Columbus dial <strong>211</strong> or <strong>706-405-4775</strong>. They connect you to emergency housing, food, utility help, and coordinated entry for shelter. This is the fastest single call.
+            <br><br>
+            <a href="tel:211">Call 211</a>
+            <a href="https://www.211uwcv.org" target="_blank" rel="noopener">211uwcv.org</a>
+          </div>
+        </div>
+
+        <!-- Housing Authority -->
+        <div class="res-card" onclick="toggleRes(this)">
+          <div class="res-head">
+            <div class="res-icon" style="background:rgba(61,214,140,0.15)">🏠</div>
+            <div>
+              <h4>Housing Authority of Columbus <span class="badge local">Local</span></h4>
+              <div class="res-tag">Public housing & vouchers</div>
+            </div>
+          </div>
+          <div class="res-body">
+            Apply for public housing and learn about available programs. Family Self-Sufficiency program exists to help residents move toward independence.
+            <ul>
+              <li>Main: (706) 571-2800</li>
+              <li>Website has current openings and applications</li>
+            </ul>
+            <a href="https://columbushousing.org/" target="_blank" rel="noopener">columbushousing.org</a>
+          </div>
+        </div>
+
+        <!-- Home for Good -->
+        <div class="res-card" onclick="toggleRes(this)">
+          <div class="res-head">
+            <div class="res-icon" style="background:rgba(255,107,157,0.15)">🤝</div>
+            <div>
+              <h4>Home for Good <span class="badge local">Local</span></h4>
+              <div class="res-tag">Chattahoochee Valley Continuum of Care</div>
+            </div>
+          </div>
+          <div class="res-body">
+            Coordinates homelessness response in Muscogee/Russell counties. They run the coordinated entry system and can connect families to shelter and rapid re-housing.
+            <br><br>
+            <a href="https://unitedcv.org/hfg/" target="_blank" rel="noopener">unitedcv.org/hfg</a>
+          </div>
+        </div>
+
+        <!-- TANF -->
+        <div class="res-card" onclick="toggleRes(this)">
+          <div class="res-head">
+            <div class="res-icon" style="background:rgba(255,200,87,0.15)">💵</div>
+            <div>
+              <h4>TANF Cash Assistance <span class="badge ga">Georgia</span></h4>
+              <div class="res-tag">Temporary Assistance for Needy Families</div>
+            </div>
+          </div>
+          <div class="res-body">
+            Monthly cash for low-income families with children. Pregnant women and new mothers can qualify. You will need proof of income (or lack of it), kids’ birth certificates, and housing costs.
+            <ul>
+              <li>Apply: georgia.gov → Cash Assistance</li>
+              <li>Hotline: 1-877-423-4746</li>
+            </ul>
+            <a href="https://georgia.gov/apply-cash-assistance-program" target="_blank" rel="noopener">Apply for TANF</a>
+          </div>
+        </div>
+
+        <!-- SNAP / Food -->
+        <div class="res-card" onclick="toggleRes(this)">
+          <div class="res-head">
+            <div class="res-icon" style="background:rgba(61,214,140,0.15)">🛒</div>
+            <div>
+              <h4>SNAP + WIC</h4>
+              <div class="res-tag">Food benefits for the kids & newborn</div>
+            </div>
+          </div>
+          <div class="res-body">
+            SNAP (food stamps) and WIC (specifically for pregnant/postpartum moms and children under 5) are critical right now. Apply as soon as possible — benefits can start quickly.
+            <br><br>
+            <a href="https://georgia.gov/how-guides/assistance-and-benefits-programs" target="_blank" rel="noopener">Georgia Benefits Portal</a>
+          </div>
+        </div>
+
+        <!-- Wellroot -->
+        <div class="res-card" onclick="toggleRes(this)">
+          <div class="res-head">
+            <div class="res-icon" style="background:rgba(124,92,255,0.15)">👨‍👩‍👧‍👦</div>
+            <div>
+              <h4>Wellroot Family Housing</h4>
+              <div class="res-tag">Temporary housing for families with kids</div>
+            </div>
+          </div>
+          <div class="res-body">
+            Accepts single-parent households with children under 18 who are homeless or at imminent risk. Provides temporary housing + support toward stable employment and savings.
+            <br><br>
+            <a href="https://wellroot.org/our-programs/family-services/family-housing/" target="_blank" rel="noopener">wellroot.org</a>
+          </div>
+        </div>
+
+        <!-- Emergency Housing Voucher -->
+        <div class="res-card" onclick="toggleRes(this)">
+          <div class="res-head">
+            <div class="res-icon" style="background:rgba(255,92,122,0.15)">🚨</div>
+            <div>
+              <h4>Emergency Housing Voucher <span class="badge urgent">If homeless / near</span></h4>
+              <div class="res-tag">Georgia DCA</div>
+            </div>
+          </div>
+          <div class="res-body">
+            For families who are homeless, at risk of homelessness, or fleeing domestic violence. Requires referral through the local Continuum of Care (Home for Good / 211).
+            <br><br>
+            Start with 211 — they know the current process.
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SUPPORT / VENMO + CASH APP -->
+    <section id="support" class="section">
+      <h2>Donate / Send Help</h2>
+      <p class="subtitle">Send money directly. Every bit counts right now.</p>
+
+      <!-- VENMO -->
+      <div class="story-hero" style="margin-bottom:16px;">
+        <div style="font-size:0.85rem; color:var(--muted); margin-bottom:8px;">Venmo</div>
+        <div style="font-size:1.5rem; font-weight:700; letter-spacing:-0.02em; margin-bottom:6px;">@Dmiracle-Garner</div>
+        <div style="font-size:0.9rem; color:var(--muted); margin-bottom:18px;">Mother of three</div>
+
+        <div class="btn-row" style="width:100%;">
+          <button class="btn primary" onclick="copyVenmo()" id="copy-venmo-btn" style="flex:1.2;">Copy @Dmiracle-Garner</button>
+          <button class="btn" onclick="openVenmo()" style="flex:1;">Open Venmo</button>
+        </div>
+      </div>
+
+      <!-- CASH APP -->
+      <div class="story-hero" style="margin-bottom:20px; background:linear-gradient(145deg, #16351e, #1a1a21);">
+        <div style="font-size:0.85rem; color:var(--muted); margin-bottom:8px;">Cash App</div>
+        <div style="font-size:1.5rem; font-weight:700; letter-spacing:-0.02em; margin-bottom:6px;">$ZmiracleGarner</div>
+        <div style="font-size:0.9rem; color:var(--muted); margin-bottom:18px;">Mother of three</div>
+
+        <div class="btn-row" style="width:100%;">
+          <button class="btn primary" onclick="copyCashApp()" id="copy-cash-btn" style="flex:1.2; background:linear-gradient(135deg, #00d632, #00b82a);">Copy $ZmiracleGarner</button>
+          <button class="btn" onclick="openCashApp()" style="flex:1;">Open Cash App</button>
+        </div>
+      </div>
+
+      <!-- THANK YOU -->
+      <div style="background:linear-gradient(145deg, #1e1635, #221a2e); border:1px solid #3a2a55; border-radius:16px; padding:20px 18px; margin-bottom:20px; text-align:center;">
+        <div style="font-size:1.05rem; font-weight:500; line-height:1.45; margin-bottom:6px;">
+          Thank you for helping me and my kids right now.
+        </div>
+        <div style="font-size:0.88rem; color:var(--muted);">
+          Every single dollar makes a real difference. I’m truly grateful.
+        </div>
+      </div>
+
+      <!-- HOW TO -->
+      <div class="res-card" style="cursor:default; margin-bottom:14px;">
+        <div class="res-head">
+          <div class="res-icon" style="background:rgba(61,214,140,0.15)">💸</div>
+          <div>
+            <h4>How to send</h4>
+            <div class="res-tag">Works on phone & computer</div>
+          </div>
+        </div>
+        <div class="res-body" style="display:block; border-top:none; padding-top:0; margin-top:10px;">
+          <p style="margin-bottom:10px; font-size:0.92rem; color:var(--muted);"><strong>Venmo:</strong></p>
+          <ol style="margin:0 0 14px 18px; color:var(--muted); font-size:0.9rem; line-height:1.55;">
+            <li>Tap <strong>Copy @Dmiracle-Garner</strong></li>
+            <li>Open Venmo → paste → send</li>
+          </ol>
+          <p style="margin-bottom:10px; font-size:0.92rem; color:var(--muted);"><strong>Cash App:</strong></p>
+          <ol style="margin:0 0 0 18px; color:var(--muted); font-size:0.9rem; line-height:1.55;">
+            <li>Tap <strong>Copy $ZmiracleGarner</strong></li>
+            <li>Open Cash App → paste → send</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- DIRECT LINKS -->
+      <div class="res-card" style="cursor:default;">
+        <div class="res-head">
+          <div class="res-icon" style="background:rgba(124,92,255,0.15)">🔗</div>
+          <div>
+            <h4>Direct links</h4>
+            <div class="res-tag">Share these with anyone who wants to help</div>
+          </div>
+        </div>
+        <div class="res-body" style="display:block; border-top:none; padding-top:0; margin-top:10px;">
+          <div style="font-size:0.82rem; color:var(--muted); margin-bottom:4px;">Venmo</div>
+          <div style="background:var(--surface2); border-radius:10px; padding:12px 14px; font-size:0.88rem; word-break:break-all; margin-bottom:10px;">
+            https://venmo.com/u/Dmiracle-Garner
+          </div>
+          <button class="btn" onclick="copyVenmoLink()" style="width:100%; margin-bottom:16px;">Copy Venmo Link</button>
+
+          <div style="font-size:0.82rem; color:var(--muted); margin-bottom:4px;">Cash App</div>
+          <div style="background:var(--surface2); border-radius:10px; padding:12px 14px; font-size:0.88rem; word-break:break-all; margin-bottom:10px;">
+            https://cash.app/$ZmiracleGarner
+          </div>
+          <button class="btn" onclick="copyCashAppLink()" style="width:100%;">Copy Cash App Link</button>
+        </div>
+      </div>
+
+      <p style="margin-top:24px; font-size:0.82rem; color:var(--muted); text-align:center;">
+        This page is private. Only share it with people you trust.
+      </p>
+    </section>
+
+    <!-- TRACKER -->
+    <section id="tracker" class="section">
+      <h2>Action Tracker</h2>
+      <p class="subtitle">Check things off. Progress is saved only on this phone/computer.</p>
+
+      <div class="progress-label">
+        <span>Overall progress</span>
+        <span id="progress-text">0 / 8</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <ul class="tracker-list" id="tracker-list">
+        <!-- filled by JS -->
+      </ul>
+
+      <div style="margin-top:24px;">
+        <button class="btn" onclick="resetTracker()">Reset all checks</button>
+      </div>
+    </section>
+
+    <!-- STRENGTH -->
+    <section id="strength" class="section">
+      <h2>Daily Strength</h2>
+      <p class="subtitle">One clear sentence when everything feels too heavy.</p>
+
+      <div class="affirm-card">
+        <div class="quote" id="affirm-text">You already survived the hardest three weeks. The next right step is enough for today.</div>
+        <div class="author">— for a mother of three</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" onclick="newAffirm()">Give me another</button>
+        <button class="btn" onclick="copyAffirm()">Copy this one</button>
+      </div>
+
+      <div style="margin-top:32px;">
+        <h3 style="font-size:1.05rem;margin-bottom:12px;">Quick reminders</h3>
+        <div class="res-grid">
+          <div class="res-card" style="cursor:default;">
+            <div class="res-head">
+              <div class="res-icon" style="background:rgba(124,92,255,0.15)">1️⃣</div>
+              <div>
+                <h4>One call</h4>
+                <div class="res-tag">211 or 706-405-4775 today if you haven’t yet</div>
+              </div>
+            </div>
+          </div>
+          <div class="res-card" style="cursor:default;">
+            <div class="res-head">
+              <div class="res-icon" style="background:rgba(61,214,140,0.15)">2️⃣</div>
+              <div>
+                <h4>One form</h4>
+                <div class="res-tag">TANF or SNAP application started is a win</div>
+              </div>
+            </div>
+          </div>
+          <div class="res-card" style="cursor:default;">
+            <div class="res-head">
+              <div class="res-icon" style="background:rgba(255,107,157,0.15)">3️⃣</div>
+              <div>
+                <h4>One breath</h4>
+                <div class="res-tag">The kids only need the next meal and a calm parent. You are still that parent.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTES -->
+    <section id="notes" class="section">
+      <h2>Private Notes</h2>
+      <p class="subtitle">Case numbers, names of workers, appointments, thoughts. Stays on this device only.</p>
+
+      <textarea id="private-notes" placeholder="Write anything here… phone numbers, what the housing person said, how you’re feeling, what the kids need this week…"></textarea>
+      <div class="save-status" id="save-status">Saved locally ✓</div>
+
+      <div style="margin-top:20px;" class="btn-row">
+        <button class="btn primary" onclick="saveNotes()">Save now</button>
+        <button class="btn" onclick="clearNotes()">Clear notes</button>
+      </div>
+    </section>
+
+    <div class="private-note">
+      This entire site runs offline in your browser.<br>
+      No accounts • No servers • No tracking.<br>
+      Clear browser data to erase everything.
+    </div>
+  </div>
+
+  <script>
+    // ========== NAV ==========
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.section).classList.add("active");
+      });
+    });
+
+    // ========== TIMELINE ==========
+    function toggleTimeline(el) {
+      el.classList.toggle("open");
+    }
+
+    // ========== RESOURCES ==========
+    function toggleRes(el) {
+      el.classList.toggle("expanded");
+    }
+
+    // ========== TRACKER ==========
+    const defaultTasks = [
+      { id: "call211", label: "Call 211 / 706-405-4775", sub: "Start the housing & emergency pipeline" },
+      { id: "tanf", label: "Start TANF application", sub: "Cash assistance for families with kids" },
+      { id: "snap", label: "Apply for SNAP + WIC", sub: "Food for the kids and newborn" },
+      { id: "housingauth", label: "Contact Columbus Housing Authority", sub: "(706) 571-2800 or columbushousing.org" },
+      { id: "homeforgood", label: "Reach Home for Good / Coordinated Entry", sub: "unitedcv.org/hfg" },
+      { id: "docs", label: "Gather documents", sub: "Birth certificates, ID, proof of income/loss, eviction notice" },
+      { id: "medicaid", label: "Confirm kids + self are on Medicaid", sub: "Especially postpartum coverage" },
+      { id: "onejob", label: "One job application or staffing agency contact", sub: "Even if just one today" }
+    ];
+
+    function loadTracker() {
+      const saved = JSON.parse(localStorage.getItem("hub_tracker") || "{}");
+      const list = document.getElementById("tracker-list");
+      list.innerHTML = "";
+
+      defaultTasks.forEach(task => {
+        const done = !!saved[task.id];
+        const li = document.createElement("li");
+        li.className = "tracker-item" + (done ? " done" : "");
+        li.innerHTML = `
+          <input type="checkbox" ${done ? "checked" : ""} data-id="${task.id}" onchange="toggleTask(this)">
+          <div class="t-content">
+            <strong>${task.label}</strong>
+            <span>${task.sub}</span>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+      updateProgress();
+    }
+
+    function toggleTask(checkbox) {
+      const saved = JSON.parse(localStorage.getItem("hub_tracker") || "{}");
+      saved[checkbox.dataset.id] = checkbox.checked;
+      localStorage.setItem("hub_tracker", JSON.stringify(saved));
+      checkbox.closest(".tracker-item").classList.toggle("done", checkbox.checked);
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const saved = JSON.parse(localStorage.getItem("hub_tracker") || "{}");
+      const done = Object.values(saved).filter(Boolean).length;
+      const total = defaultTasks.length;
+      document.getElementById("progress-text").textContent = `${done} / ${total}`;
+      document.getElementById("progress-bar").style.width = `${(done / total) * 100}%`;
+    }
+
+    function resetTracker() {
+      if (confirm("Clear all checkmarks?")) {
+        localStorage.removeItem("hub_tracker");
+        loadTracker();
+      }
+    }
+
+    // ========== VENMO / SUPPORT ==========
+    function copyVenmo() {
+      const handle = "@Dmiracle-Garner";
+      navigator.clipboard.writeText(handle).then(() => {
+        const btn = document.getElementById("copy-venmo-btn");
+        const original = btn.textContent;
+        btn.textContent = "Copied ✓";
+        btn.style.background = "var(--success)";
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.style.background = "";
+        }, 1800);
+      }).catch(() => {
+        // Fallback for older browsers
+        prompt("Copy this Venmo:", handle);
+      });
+    }
+
+    function copyVenmoLink() {
+      const link = "https://venmo.com/u/Dmiracle-Garner";
+      navigator.clipboard.writeText(link).then(() => {
+        const btn = event.target;
+        const original = btn.textContent;
+        btn.textContent = "Link Copied ✓";
+        setTimeout(() => btn.textContent = original, 1800);
+      }).catch(() => {
+        prompt("Copy this link:", link);
+      });
+    }
+
+    function openVenmo() {
+      // Try deep link first (opens app if installed), then fall back to web
+      const deep = "venmo://paycharge?txn=pay&recipients=Dmiracle-Garner";
+      const web = "https://venmo.com/u/Dmiracle-Garner";
+
+      // On mobile this often opens the app
+      window.location.href = deep;
+
+      // Fallback after a short delay in case the deep link fails
+      setTimeout(() => {
+        window.open(web, "_blank");
+      }, 800);
+    }
+
+    function copyCashApp() {
+      const handle = "$ZmiracleGarner";
+      navigator.clipboard.writeText(handle).then(() => {
+        const btn = document.getElementById("copy-cash-btn");
+        const original = btn.textContent;
+        btn.textContent = "Copied ✓";
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 1800);
+      }).catch(() => {
+        prompt("Copy this Cash App:", handle);
+      });
+    }
+
+    function copyCashAppLink() {
+      const link = "https://cash.app/$ZmiracleGarner";
+      navigator.clipboard.writeText(link).then(() => {
+        const btn = event.target;
+        const original = btn.textContent;
+        btn.textContent = "Link Copied ✓";
+        setTimeout(() => btn.textContent = original, 1800);
+      }).catch(() => {
+        prompt("Copy this link:", link);
+      });
+    }
+
+    function openCashApp() {
+      const web = "https://cash.app/$ZmiracleGarner";
+      // Cash App deep link
+      window.location.href = "https://cash.app/$ZmiracleGarner";
+      setTimeout(() => {
+        window.open(web, "_blank");
+      }, 600);
+    }
+
+    // ========== AFFIRMATIONS ==========
+    const affirms = [
+      "You already survived the hardest three weeks. The next right step is enough for today.",
+      "Three kids are watching a mother who keeps showing up. That is the real strength.",
+      "Eviction and a layoff do not get to write the rest of the story.",
+      "You are allowed to take up space in every waiting room and every office that can help you.",
+      "Rest is not laziness when you are healing from birth and carrying a family.",
+      "One phone call completed is a full day’s work right now.",
+      "The system is slow. You are not behind. You are in the middle of it.",
+      "Your son’s first weeks will not define his whole life. Neither will these weeks define yours.",
+      "It is okay if all you did today was keep everyone fed and alive. That is the job.",
+      "You do not have to be grateful for the struggle. You only have to keep going through it."
+    ];
+
+    function newAffirm() {
+      const el = document.getElementById("affirm-text");
+      let next;
+      do {
+        next = affirms[Math.floor(Math.random() * affirms.length)];
+      } while (next === el.textContent && affirms.length > 1);
+      el.textContent = next;
+    }
+
+    function copyAffirm() {
+      const text = document.getElementById("affirm-text").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = event.target;
+        const original = btn.textContent;
+        btn.textContent = "Copied ✓";
+        setTimeout(() => btn.textContent = original, 1500);
+      });
+    }
+
+    // ========== NOTES ==========
+    const notesEl = document.getElementById("private-notes");
+    const saveStatus = document.getElementById("save-status");
+
+    function loadNotes() {
+      notesEl.value = localStorage.getItem("hub_notes") || "";
+    }
+
+    function saveNotes() {
+      localStorage.setItem("hub_notes", notesEl.value);
+      saveStatus.classList.add("show");
+      setTimeout(() => saveStatus.classList.remove("show"), 2000);
+    }
+
+    function clearNotes() {
+      if (confirm("Erase all private notes on this device?")) {
+        notesEl.value = "";
+        localStorage.removeItem("hub_notes");
+        saveStatus.classList.add("show");
+        setTimeout(() => saveStatus.classList.remove("show"), 2000);
+      }
+    }
+
+    // Auto-save notes on input (debounced)
+    let notesTimeout;
+    notesEl.addEventListener("input", () => {
+      clearTimeout(notesTimeout);
+      notesTimeout = setTimeout(saveNotes, 800);
+    });
+
+    // ========== INIT ==========
+    function loadAll() {
+      loadTracker();
+      loadNotes();
+    }
+
+    // Load everything immediately (no password)
+    loadAll();
+  </script>
+</body>
+</html>
